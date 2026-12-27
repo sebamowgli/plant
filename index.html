@@ -34,34 +34,43 @@ input{font:inherit;width:100%;padding:9px;margin:4px 0;border:1px solid var(--li
 .plant:has(details[open]){grid-column:1/-1}
 .plant img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
 dt{color:var(--terra);margin-top:8px;font-weight:bold}dd{margin:0}
+#login button{width:100%}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><h1>식집사 알림장</h1></header>
 <main>
-<section id="app">
+<form id="login" hidden>
+  <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+  <button>로그인</button>
+</form>
+<section id="app" hidden>
   <label class="file">+ 등록<input id="photo" type="file" accept="image/*" hidden></label>
   <p id="msg" role="status"></p>
   <div id="list"></div>
   <button class="sub" id="ics">물 주기 일정 캘린더에 넣기</button>
+  <button class="sub" id="logout">로그아웃</button>
 </section>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app-check.js";
-import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 import {getAI,getGenerativeModel,GoogleAIBackend} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-ai.js";
 
 /* ▼▼ 여기 두 곳을 본인 값으로 바꾸세요 ▼▼ */
 const firebaseConfig = {
-  apiKey: "여기에",
-  authDomain: "여기에",
-  projectId: "여기에",
-  appId: "여기에"
+  apiKey: "AIzaSyD3HgK9ZTr_XQ_NPU0wa5EhCQgYJIU1DdQ",
+  authDomain: "plant-note-480ff.firebaseapp.com",
+  projectId: "plant-note-480ff",
+  storageBucket: "plant-note-480ff.firebasestorage.app",
+  messagingSenderId: "80699524250",
+  appId: "1:80699524250:web:5e7acde080922ac4c74b23"
 };
-const RECAPTCHA_KEY = "reCAPTCHA_Enterprise_사이트키";
+const RECAPTCHA_KEY = "6LfbSFEuAAAAAODmu8foYzvbUEV_Tp4XPRJ8DEMN";
 /* ▲▲ */
 const MODEL = "gemini-3.8-flash";
 
@@ -84,9 +93,11 @@ const col = () => collection(db,"users",auth.currentUser.uid,"plants");
 const ref = id => doc(col(),id);
 const fail = e => { console.error(e); say("처리하지 못했어요: "+e.message); };
 
+$("login").onsubmit = e => { e.preventDefault(); signInWithEmailAndPassword(auth,$("email").value,$("pw").value).then(()=>$("pw").value="").catch(err=>alert("로그인하지 못했어요: "+err.code)); };
+$("logout").onclick = () => signOut(auth);
 onAuthStateChanged(auth,user=>{
   $("photo").disabled = !user;
-  if(!user) signInAnonymously(auth).catch(fail);
+  $("login").hidden = !!user; $("app").hidden = !user;
   stop?.(); plants = []; render();
   if(user) stop = onSnapshot(col(),s=>{ plants = s.docs.map(d=>({id:d.id,...d.data()})); render(); },fail);
 });
