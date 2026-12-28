@@ -73,10 +73,15 @@ h2{background:var(--card);border-radius:12px;padding:6px 12px;border-left:8px so
 .water{background:#e2f1fb;color:#173f5f}
 .file{box-shadow:0 5px 0 #0003}
 dd{margin-bottom:8px}
+.tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tools select{grid-column:1/-1;font:inherit;min-height:48px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.grid.tiles{grid-template-columns:repeat(3,1fr);gap:8px}
+button.tile{display:block;min-width:0;padding:6px;border-radius:14px;background:var(--card);color:var(--ink);font-size:.95rem}
+.tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;margin-bottom:4px}
 </style>
 </head>
 <body>
-<header><h1>🪴 식집사 알림장 <small>version 1.3</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>🪴 식집사 알림장 <small>version 2.0</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -145,6 +150,10 @@ async function ask(input){
 }
 
 const INFO = {light:"☀️ 햇빛",place:"🏠 집 어디에 놓을까",fertilizer:"💊 영양제",soil:"🟤 좋아하는 토양",propagation:"✂️ 번식 방법",repot:"🏺 분갈이 시기",care:"💚 관리 방법"};
+const load = (k,d) => { try{ return localStorage.getItem(k)||d; }catch{ return d; } };
+const keep = (k,v) => { try{ localStorage.setItem(k,v); }catch{} };
+let view = load("view","detail"), sort = load("sort","water");
+
 let plants = [], stop;
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -211,7 +220,7 @@ $("reg").onsubmit = async e => {
   if(!photoData) return alert("카메라나 사진 파일로 사진을 먼저 넣어 주세요.");
   $("save").disabled = true;
   try{
-    const added = await addDoc(col(),{name,photo:photoData,bought:$("bought").value,lastWatered:$("watered").value,memo:$("memo").value.trim(),story:$("story").value.trim(),days:7});
+    const added = await addDoc(col(),{name,photo:photoData,bought:$("bought").value,lastWatered:$("watered").value,memo:$("memo").value.trim(),story:$("story").value.trim(),days:7,created:Date.now()});
     closeForm();
     fillInfo(added.id,name);
   }catch(err){ fail(err); }
@@ -225,12 +234,20 @@ function render(){
   const limit = addDays(today,3);
   const tasks = sorted.filter(p=>next(p)<=limit);
   const when = p => next(p)<today?"밀렸어요":next(p)===today?"오늘":next(p);
+  const list = [...sorted];  // 기본은 물주기순
+  if(sort==="added") list.sort((a,b)=>(a.created||0)-(b.created||0));
+  if(sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  const tools = `<div class="tools">
+    <button data-view="tiles" class="${view==="tiles"?"":"sub"}" aria-pressed="${view==="tiles"}">🔲 바둑판</button>
+    <button data-view="detail" class="${view==="detail"?"":"sub"}" aria-pressed="${view==="detail"}">📋 자세히</button>
+    <select data-sort aria-label="정렬">${[["added","🕒 등록순"],["water","💧 물주기순"],["name","🔤 가나다순"]].map(([v,t])=>`<option value="${v}" ${v===sort?"selected":""}>${t}</option>`).join("")}</select>
+  </div>`;
   $("list").innerHTML =
     `<div class="stats"><div><b>${sorted.filter(p=>next(p)<=today).length}</b>💧 오늘 할 일</div><div><b>${sorted.filter(p=>next(p)>today&&next(p)<=limit).length}</b>⏰ 3일 내</div><div><b>${sorted.length}</b>🌿 반려식물</div></div>
     <h2>🚿 물 주기 일정</h2>` +
     (tasks.map(p=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>${esc(p.name)}<br><small class="${next(p)<=today?"due":""}">${when(p)}</small></span><button class="${next(p)<=today?"":"sub"}" data-act="water">💦 물 줬어요</button></article>`).join("")||"<p>😊 3일 안에 물 줄 식물이 없어요.</p>") +
     `<h2>🌵 반려식물 컬렉션</h2>` + (sorted.length?"":"<p>📸 첫 반려식물의 사진을 찍어 보세요.</p>") +
-    `<div class="grid">${sorted.map(p=>`<article class="plant" data-id="${p.id}">
+    `${tools}<div class="grid ${view}">${list.map(p=>view==="tiles"?`<button class="tile" data-act="show" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>${esc(p.name)}</span></button>`:`<article class="plant" data-id="${p.id}">
       <img src="${esc(p.photo)}" alt="">
       <h3>🌿 ${esc(p.name)}</h3>
       <small>다음 물 주기 ${next(p)}</small>${p.bought?`<br><small>구매일 ${esc(p.bought)}</small>`:""}
@@ -252,13 +269,22 @@ function render(){
 }
 
 $("list").onclick = e => {
-  const act = e.target.dataset.act; if(!act) return;
-  const id = e.target.closest("article").dataset.id;
+  const b = e.target.closest("[data-act],[data-view]"); if(!b) return;
+  if(b.dataset.view){ view = b.dataset.view; keep("view",view); return render(); }
+  const act = b.dataset.act;
+  if(act==="show"){ // 바둑판에서 누르면 그 식물을 자세히
+    view = "detail"; keep("view",view); render();
+    const card = document.querySelector(`article.plant[data-id="${b.dataset.id}"]`);
+    card.querySelector("details").open = true;
+    return card.scrollIntoView({behavior:"smooth"});
+  }
+  const id = b.closest("article").dataset.id;
   if(act==="water") updateDoc(ref(id),{lastWatered:ymd(new Date())}).catch(fail);
   else if(act==="info") fillInfo(id,plants.find(p=>p.id===id).name);
   else if(confirm("이 식물을 삭제할까요?")) deleteDoc(ref(id)).catch(fail);
 };
 $("list").onchange = e => {
+  if(e.target.matches("[data-sort]")){ sort = e.target.value; keep("sort",sort); return render(); }
   const f = e.target.dataset.field; if(!f || !e.target.value) return;
   const v = f==="days" ? Math.max(1,parseInt(e.target.value)||7) : e.target.value;
   updateDoc(ref(e.target.closest("article").dataset.id),{[f]:v}).catch(fail);
