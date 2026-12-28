@@ -52,10 +52,14 @@ summary{padding:12px 0;font-size:1.05rem}
 .task button{padding:10px 14px;white-space:nowrap}
 #logout,#ics{width:100%;margin-top:10px}
 @media(max-width:360px){.grid{grid-template-columns:1fr}}
+.album{display:block;text-align:center;text-decoration:underline;padding:6px 0 12px;cursor:pointer}
+#reg{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
+#preview{display:block;max-width:100%;max-height:240px;margin:0 auto 10px;border-radius:10px}
+#reg button{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
-<header><h1>식집사 알림장 <small>version 1.0</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>식집사 알림장 <small>version 1.1</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -63,7 +67,17 @@ summary{padding:12px 0;font-size:1.05rem}
   <button>로그인</button>
 </form>
 <section id="app" hidden>
-  <label class="file">+ 등록<input id="photo" type="file" accept="image/*" hidden></label>
+  <label class="file">📷 + 등록<input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+  <label class="album">앨범에서 사진 고르기<input id="album" type="file" accept="image/*" hidden></label>
+  <form id="reg" hidden>
+    <img id="preview" alt="선택한 사진">
+    <label>식물 이름<input id="name" required placeholder="예: 몬스테라"></label>
+    <label>구매일<input id="bought" type="date"></label>
+    <label>마지막 물 준 날<input id="watered" type="date" required></label>
+    <label>메모<input id="memo" placeholder="구매처, 놓은 자리 등"></label>
+    <button id="save">저장하기</button>
+    <button type="button" class="sub" id="cancel">취소</button>
+  </form>
   <p id="msg" role="status"></p>
   <div id="list"></div>
   <button class="sub" id="ics">물 주기 일정 캘린더에 넣기</button>
@@ -88,16 +102,28 @@ const firebaseConfig = {
 };
 const RECAPTCHA_KEY = "6LfbSFEuAAAAAODmu8foYzvbUEV_Tp4XPRJ8DEMN";
 /* ▲▲ */
-const MODEL = "gemini-3.8-flash";
+const MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"]; // 앞 모델이 바쁘면 다음 모델
 
 const $ = id => document.getElementById(id);
 const app = initializeApp(firebaseConfig);
 initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true});
 const auth = getAuth(app), db = getFirestore(app);
-const model = getGenerativeModel(getAI(app,{backend:new GoogleAIBackend()}),
-  {model:MODEL,generationConfig:{responseMimeType:"application/json"}});
+const ai = getAI(app,{backend:new GoogleAIBackend()});
+async function ask(input){
+  let last;
+  for(const name of MODELS){
+    try{
+      return await getGenerativeModel(ai,{model:name,generationConfig:{responseMimeType:"application/json"}}).generateContent(input);
+    }catch(e){
+      last = e;
+      if(!/429|500|503|404|Deadline|overloaded/i.test(e.message)) throw e;
+      say("AI가 바빠서 다시 시도하는 중…");
+    }
+  }
+  throw last;
+}
 
-const INFO = {light:"햇빛 (양지·반음지·음지)",soil:"좋아하는 토양",propagation:"번식 방법",repot:"분갈이 시기",care:"관리 방법"};
+const INFO = {light:"햇빛",place:"집 어디에 놓을까",water:"물주기",fertilizer:"영양제",soil:"좋아하는 토양",propagation:"번식 방법",repot:"분갈이 시기",care:"관리 방법"};
 let plants = [], stop;
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -128,27 +154,45 @@ async function shrink(file){
   return c.toDataURL("image/jpeg",0.7);
 }
 
-$("photo").onchange = async e => {
+let photoData = "";
+async function pick(e){
   const file = e.target.files[0]; if(!file) return;
   try{
-    say("어떤 식물인지 살펴보는 중…");
-    const photo = await shrink(file);
-    const res = await model.generateContent([
-      {inlineData:{mimeType:"image/jpeg",data:photo.split(",")[1]}},
-      `사진의 식물을 판별해 한국어 JSON으로만 답해. 식물이 아니거나 알 수 없으면 name을 빈 문자열로.
-{"name":"","days":물 주는 간격(정수 일),"light":"양지/반음지/음지 중 하나와 설명","soil":"","propagation":"","repot":"","care":""}`
-    ]);
-    const info = JSON.parse(res.response.text());
-    const name = prompt("식물 이름이 맞나요? 다르면 고쳐 주세요.",info.name);
-    if(!name) return say("등록을 취소했어요.");
-    if(name !== info.name){ // 이름을 고치면 정보도 다시 받기
-      const again = await model.generateContent(`식물 "${name}"의 재배 정보를 한국어 JSON으로만: {"days":정수,"light":"","soil":"","propagation":"","repot":"","care":""}`);
-      Object.assign(info,JSON.parse(again.response.text()));
-    }
-    await addDoc(col(),{...info,name,photo,days:Math.max(1,Math.round(+info.days)||7),lastWatered:ymd(new Date())});
-    say("등록했어요. 마지막 물 준 날은 카드에서 고칠 수 있어요.");
+    photoData = await shrink(file);
+    $("preview").src = photoData;
+    $("watered").value = ymd(new Date());
+    $("watered").max = $("bought").max = ymd(new Date());
+    $("reg").hidden = false; say(""); $("reg").scrollIntoView({behavior:"smooth"});
   }catch(err){ fail(err); }
   finally{ e.target.value = ""; }
+}
+$("photo").onchange = $("album").onchange = pick;
+const closeForm = () => { $("reg").reset(); $("reg").hidden = true; photoData = ""; };
+$("cancel").onclick = closeForm;
+
+// 이름으로 관리 정보 받기
+async function fillInfo(id,name){
+  say(`"${name}" 키우는 법을 알아보는 중…`);
+  try{
+    const res = await ask(`반려식물 "${name}"을 한국 가정에서 키우는 정보를 한국어 JSON으로만 답해. 식물 이름이 아니거나 모르면 days를 0으로.
+{"days":지금 계절의 물 주는 간격(정수 일),"light":"양지/반음지/음지와 설명","place":"집 안 추천 위치","water":"계절별 물주기","fertilizer":"영양제 종류와 시기","soil":"","propagation":"","repot":"","care":""}`);
+    const info = JSON.parse(res.response.text());
+    if(!(+info.days>0)) return say("이름으로 식물을 찾지 못했어요. 이름을 확인해 주세요.");
+    await updateDoc(ref(id),{...info,days:Math.round(+info.days)});
+    say("관리 정보를 채웠어요. '식물 이야기'를 눌러 보세요.");
+  }catch(e){ console.error(e); say("식물은 저장됐어요. AI 정보는 잠시 후 카드의 'AI 정보 받기'를 눌러 주세요."); }
+}
+
+$("reg").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("name").value.trim(); if(!name || !photoData) return;
+  $("save").disabled = true;
+  try{
+    const added = await addDoc(col(),{name,photo:photoData,bought:$("bought").value,lastWatered:$("watered").value,memo:$("memo").value.trim(),days:7});
+    closeForm();
+    fillInfo(added.id,name);
+  }catch(err){ fail(err); }
+  finally{ $("save").disabled = false; }
 };
 
 function render(){
@@ -166,12 +210,16 @@ function render(){
     `<div class="grid">${sorted.map(p=>`<article class="plant" data-id="${p.id}">
       <img src="${esc(p.photo)}" alt="">
       <h3>${esc(p.name)}</h3>
-      <small>다음 물 주기 ${next(p)}</small>
+      <small>다음 물 주기 ${next(p)}</small>${p.bought?`<br><small>구매일 ${esc(p.bought)}</small>`:""}
       <details ${open.has(p.id)?"open":""}><summary>식물 이야기</summary>
+        <label>이름<input data-field="name" value="${esc(p.name)}"></label>
+        <label>구매일<input type="date" data-field="bought" value="${esc(p.bought)}" max="${today}"></label>
+        <label>메모<input data-field="memo" value="${esc(p.memo)}"></label>
+        <p><b>앞으로 물 줄 날</b><br>${[0,1,2,3].map(i=>addDays(next(p)<today?today:next(p),i*p.days)).join("<br>")}</p>
         <label>마지막 물 준 날<input type="date" data-field="lastWatered" value="${esc(p.lastWatered)}" max="${today}"></label>
         <label>물 주는 간격(일)<input type="number" min="1" data-field="days" value="${esc(p.days)}"></label>
         <dl>${Object.entries(INFO).map(([k,t])=>`<dt>${t}</dt><dd>${esc(p[k])}</dd>`).join("")}</dl>
-        <button class="sub" data-act="del">삭제</button>
+        <button class="sub" data-act="info">AI 정보 받기</button> <button class="sub" data-act="del">삭제</button>
       </details></article>`).join("")}</div>`;
 }
 
@@ -179,6 +227,7 @@ $("list").onclick = e => {
   const act = e.target.dataset.act; if(!act) return;
   const id = e.target.closest("article").dataset.id;
   if(act==="water") updateDoc(ref(id),{lastWatered:ymd(new Date())}).catch(fail);
+  else if(act==="info") fillInfo(id,plants.find(p=>p.id===id).name);
   else if(confirm("이 식물을 삭제할까요?")) deleteDoc(ref(id)).catch(fail);
 };
 $("list").onchange = e => {
