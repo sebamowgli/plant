@@ -56,10 +56,17 @@ summary{padding:12px 0;font-size:1.05rem}
 #reg{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
 #preview{display:block;max-width:100%;max-height:240px;margin:0 auto 10px;border-radius:10px}
 #reg button{width:100%;margin-top:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pick label{text-align:center;padding:16px 4px;border:2px dashed var(--green);border-radius:12px;cursor:pointer}
+button.file{width:100%}
+textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.grid{grid-template-columns:1fr}
+.water{margin:8px 0;padding:10px;border-radius:10px;background:var(--bg)}
+.plant button{margin:4px 0}
 </style>
 </head>
 <body>
-<header><h1>식집사 알림장 <small>version 1.1</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>식집사 알림장 <small>version 1.2</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -67,10 +74,14 @@ summary{padding:12px 0;font-size:1.05rem}
   <button>로그인</button>
 </form>
 <section id="app" hidden>
-  <label class="file">📷 + 등록<input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
-  <label class="album">앨범에서 사진 고르기<input id="album" type="file" accept="image/*" hidden></label>
+  <button type="button" class="file" id="open">+ 등록</button>
   <form id="reg" hidden>
-    <img id="preview" alt="선택한 사진">
+    <div class="pick">
+      <label>📷 카메라<input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+      <label>🖼 사진 파일<input id="album" type="file" accept="image/*" hidden></label>
+    </div>
+    <img id="preview" alt="선택한 사진" hidden>
+    <label>식물 이야기<textarea id="story" rows="3" placeholder="어떻게 만난 식물인지 적어 보세요"></textarea></label>
     <label>식물 이름<input id="name" required placeholder="예: 몬스테라"></label>
     <label>구매일<input id="bought" type="date"></label>
     <label>마지막 물 준 날<input id="watered" type="date" required></label>
@@ -123,7 +134,7 @@ async function ask(input){
   throw last;
 }
 
-const INFO = {light:"햇빛",place:"집 어디에 놓을까",water:"물주기",fertilizer:"영양제",soil:"좋아하는 토양",propagation:"번식 방법",repot:"분갈이 시기",care:"관리 방법"};
+const INFO = {light:"햇빛",place:"집 어디에 놓을까",fertilizer:"영양제",soil:"좋아하는 토양",propagation:"번식 방법",repot:"분갈이 시기",care:"관리 방법"};
 let plants = [], stop;
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -159,15 +170,16 @@ async function pick(e){
   const file = e.target.files[0]; if(!file) return;
   try{
     photoData = await shrink(file);
-    $("preview").src = photoData;
-    $("watered").value = ymd(new Date());
-    $("watered").max = $("bought").max = ymd(new Date());
-    $("reg").hidden = false; say(""); $("reg").scrollIntoView({behavior:"smooth"});
+    $("preview").src = photoData; $("preview").hidden = false; say("");
   }catch(err){ fail(err); }
   finally{ e.target.value = ""; }
 }
 $("photo").onchange = $("album").onchange = pick;
-const closeForm = () => { $("reg").reset(); $("reg").hidden = true; photoData = ""; };
+const closeForm = () => { $("reg").reset(); $("reg").hidden = true; $("preview").hidden = true; photoData = ""; };
+$("open").onclick = () => {
+  $("watered").value = $("watered").max = $("bought").max = ymd(new Date());
+  $("reg").hidden = false; $("reg").scrollIntoView({behavior:"smooth"});
+};
 $("cancel").onclick = closeForm;
 
 // 이름으로 관리 정보 받기
@@ -185,10 +197,11 @@ async function fillInfo(id,name){
 
 $("reg").onsubmit = async e => {
   e.preventDefault();
-  const name = $("name").value.trim(); if(!name || !photoData) return;
+  const name = $("name").value.trim(); if(!name) return;
+  if(!photoData) return alert("카메라나 사진 파일로 사진을 먼저 넣어 주세요.");
   $("save").disabled = true;
   try{
-    const added = await addDoc(col(),{name,photo:photoData,bought:$("bought").value,lastWatered:$("watered").value,memo:$("memo").value.trim(),days:7});
+    const added = await addDoc(col(),{name,photo:photoData,bought:$("bought").value,lastWatered:$("watered").value,memo:$("memo").value.trim(),story:$("story").value.trim(),days:7});
     closeForm();
     fillInfo(added.id,name);
   }catch(err){ fail(err); }
@@ -211,15 +224,20 @@ function render(){
       <img src="${esc(p.photo)}" alt="">
       <h3>${esc(p.name)}</h3>
       <small>다음 물 주기 ${next(p)}</small>${p.bought?`<br><small>구매일 ${esc(p.bought)}</small>`:""}
-      <details ${open.has(p.id)?"open":""}><summary>식물 이야기</summary>
+      <div class="water">
+        <b>💧 ${p.days}일마다</b><br>앞으로: ${[0,1,2].map(i=>addDays(next(p)<today?today:next(p),i*p.days).slice(5).replace("-","/")).join(", ")}
+        ${p.water?`<br>${esc(p.water)}`:"<br><small>AI 정보를 받기 전 임시 간격이에요.</small>"}
+      </div>
+      <button data-act="water">물 줬어요</button> <button class="sub" data-act="info">${p.light?"AI 정보 다시 받기":"AI 정보 받기"}</button>
+      <details ${open.has(p.id)?"open":""}><summary>식물 이야기 · 관리법</summary>
+        <label>식물 이야기<textarea rows="3" data-field="story">${esc(p.story)}</textarea></label>
         <label>이름<input data-field="name" value="${esc(p.name)}"></label>
         <label>구매일<input type="date" data-field="bought" value="${esc(p.bought)}" max="${today}"></label>
         <label>메모<input data-field="memo" value="${esc(p.memo)}"></label>
-        <p><b>앞으로 물 줄 날</b><br>${[0,1,2,3].map(i=>addDays(next(p)<today?today:next(p),i*p.days)).join("<br>")}</p>
         <label>마지막 물 준 날<input type="date" data-field="lastWatered" value="${esc(p.lastWatered)}" max="${today}"></label>
         <label>물 주는 간격(일)<input type="number" min="1" data-field="days" value="${esc(p.days)}"></label>
         <dl>${Object.entries(INFO).map(([k,t])=>`<dt>${t}</dt><dd>${esc(p[k])}</dd>`).join("")}</dl>
-        <button class="sub" data-act="info">AI 정보 받기</button> <button class="sub" data-act="del">삭제</button>
+        <button class="sub" data-act="del">삭제</button>
       </details></article>`).join("")}</div>`;
 }
 
