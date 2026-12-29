@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="식집사 알림장">
 <meta name="theme-color" content="#f5f1e8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f5f1e8;--card:#fff;--ink:#22332a;--green:#2c4c3b;--on:#fff;--terra:#a84f36;--line:#e2dccd}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141c17;--card:#1f2a23;--ink:#ece8dd;--green:#9ccbad;--on:#122018;--terra:#e8967c;--line:#35433a}}
@@ -120,10 +120,35 @@ header h1 small{font-size:.72rem;background:#fff;border:1px solid var(--line);bo
 .pill.soon{background:#8a6410}
 .calm{background:#fff6dc;color:#4a3b16;border:1px solid #eedcaa;border-radius:18px;padding:18px;text-align:center}
 #sched{margin-top:24px}
+/* 2.3 감성 크림 */
+:root{--bg:#f4f0e4;--card:#fffdf7;--ink:#2f3a26;--green:#536b3c;--line:#e3dac3;--sh:0 6px 14px #6b5a3526,inset 0 1px 0 #fff}
+body,h1,h2,h3,button,summary,.file,.stats b{font-family:'Gowun Dodum','Noto Sans KR',sans-serif}
+body{background:radial-gradient(ellipse 180px 70px at 0 140px,#8a9a6a22,transparent),radial-gradient(ellipse 150px 60px at 100% 430px,#8a9a6a1f,transparent),var(--bg) fixed}
+h1,h2,h3{color:#33451f;text-shadow:0 1px 0 #fff}
+header{padding-top:calc(env(safe-area-inset-top) + 40px);overflow:visible}
+header h1 small{position:absolute;top:-30px;right:14px;background:#ece9d8;text-shadow:none}
+#install{background:linear-gradient(#f6ecd6,#e9dabb);border:1px solid #d8c59c;box-shadow:var(--sh);color:#4a3b1e;font-weight:700}
+.cal{background:var(--card);box-shadow:var(--sh);border-top-width:14px;transform:rotate(-2deg)}.cal.red{border-top-color:#a9764f;transform:rotate(3deg)}
+.seg{background:none;padding:0;gap:12px}
+.seg button{background:linear-gradient(#f4f1e6,#e6e1d0);box-shadow:var(--sh);border-radius:30px;color:#6a6a55}
+.seg button.on{background:linear-gradient(#65804a,#4a6134);color:#fff;box-shadow:inset 0 2px 6px #0004}
+.sort{justify-content:stretch}
+.tools .sort select{flex:1;min-height:48px;background:linear-gradient(#faf7ee,#ece7d6);box-shadow:var(--sh);padding:8px 18px}
+button.tile,article.plant,.task{border:1px solid #fff;box-shadow:var(--sh);background:var(--card)}
+button.tile{padding:9px 9px 12px;border-radius:20px}
+.tile img{border-radius:14px}
+.tile span{font-size:1.1rem}
+.tile .pill{background:#f1e4c6;color:#5a3f1c;border:1px dashed #b99a62;border-radius:8px;font-size:.76rem;padding:1px 8px}
+.tile .pill.hot{background:#a8543a;color:#fff}
+.calm{background:linear-gradient(#f3e3bb,#ecd8a8);border-color:#dcc58e;box-shadow:var(--sh);text-align:left}
+nav{background:linear-gradient(#eeece3,#d9d6c8);box-shadow:0 -6px 18px #5a4a2533,inset 0 1px 0 #fff}
+nav button{color:#3d4a2c}
+#open b{background:radial-gradient(circle at 35% 30%,#7a9a5a,#3f562b);box-shadow:0 6px 12px #3f562b66,0 0 0 4px #f4f0e4;position:relative}
+#open b::after{content:"✦";position:absolute;top:-6px;right:-4px;font-size:1rem;color:#e8c24f}
 </style>
 </head>
 <body>
-<header><svg class="deco l" viewBox="0 0 80 80" aria-hidden="true"><path d="M8 76C10 40 34 12 74 6 72 46 48 72 8 76Z" fill="#8fb996"/><path d="M8 76Q36 48 62 20" stroke="#4f7d58" stroke-width="3" fill="none"/></svg><svg class="deco r" viewBox="0 0 80 80" aria-hidden="true"><path d="M8 76C10 40 34 12 74 6 72 46 48 72 8 76Z" fill="#8fb996"/><path d="M8 76Q36 48 62 20" stroke="#4f7d58" stroke-width="3" fill="none"/></svg><h1>🌿 식집사 알림장 🚿 <small>version 2.2</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>🌿 식집사 알림장 🚿 <small>version 2.3</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -292,7 +317,7 @@ function render(){
   // 남은 날짜 배지
   const badge = p => {
     const n = Math.round((new Date(next(p)+"T00:00")-new Date(today+"T00:00"))/864e5);
-    return n<0?`<span class="pill hot">D+${-n} 밀렸어요</span>`:n===0?`<span class="pill hot">D-Day 물 주기</span>`:`<span class="pill ${n<=3?"soon":""}">D-${n} 물주기 예정</span>`;
+    return n<0?`<span class="pill hot">D+${-n} 밀렸어요</span>`:n===0?`<span class="pill hot">D-Day 물 주기</span>`:`<span class="pill ${n<=3?"soon":""}">🍂 D-${n} 물주기 예정 🍂</span>`;
   };
   $("list").innerHTML =
     `<div class="title"><h2>나의 식물 친구들</h2><span class="cal">${new Date().getDate()}일</span><span class="cal red">${"일월화수목금토"[new Date().getDay()]}</span></div>` + (sorted.length?"":"<p>📸 첫 반려식물의 사진을 찍어 보세요.</p>") +
@@ -317,7 +342,7 @@ function render(){
         <button class="sub" data-act="del">🗑️ 삭제</button>
       </details></article>`).join("")}</div>` +
     `<h2 id="sched">🔔 오늘의 일정</h2>` +
-    (tasks.map(p=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>💧 [물주기] ${esc(p.name)}<br><small class="${next(p)<=today?"due":""}">${when(p)}</small></span><button class="${next(p)<=today?"":"sub"}" data-act="water">✓ 완료</button></article>`).join("")||"<p class=\"calm\">😊 3일 안에 물 줄 식물이 없어요.</p>");
+    (tasks.map(p=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>💧 [물주기] ${esc(p.name)}<br><small class="${next(p)<=today?"due":""}">${when(p)}</small></span><button class="${next(p)<=today?"":"sub"}" data-act="water">✓ 완료</button></article>`).join("")||"<p class=\"calm\">😊 당분간은 아이들이 목마르지 않아요,<br>쉬어가세요.</p>");
 }
 
 $("list").onclick = e => {
