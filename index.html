@@ -164,10 +164,17 @@ nav span{margin-top:2px;font-weight:400}
 .day{font-family:'Gowun Batang',serif;font-size:4rem;font-weight:700;line-height:1.2}
 .friends{margin-top:24px}
 .back{margin-bottom:10px}
+.top{display:flex;align-items:flex-end;gap:7px;margin:18px 0 12px}.top h2{flex:1;margin:0}
+.mini{position:relative;width:46px;padding:12px 0 4px;text-align:center;background:#fffdf7;border-radius:10px;box-shadow:var(--sh),0 3px 0 #e6ddc4}
+.mini i{position:absolute;top:-6px;left:11px;width:6px;height:15px;border-radius:4px;background:linear-gradient(90deg,#8b8b80,#f4f4ec,#75756a)}.mini i+i{left:auto;right:11px}
+.mini b{display:block;font-size:1.25rem;line-height:1.2;color:#33451f}.mini small{display:block;font-size:.68rem;color:var(--green)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzOTAgODQ0IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PG1hc2sgaWQ9Im0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yIDM4TDM0IDUyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTAgNjJMMzMgNzAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTQgOTJMMzggODYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNOTggMzhMNjYgNTIiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYyTDY3IDcwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTg2IDkyTDYyIDg2IiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjQwIiBjeT0iMzgiIHJ4PSIzIiByeT0iNyIgdHJhbnNmb3JtPSJyb3RhdGUoLTM1IDQwIDM4KSIvPjxlbGxpcHNlIGN4PSI2MSIgY3k9IjM5IiByeD0iMyIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM1IDYxIDM5KSIvPjwvbWFzaz48ZyBpZD0ibGVhZiI+PHBhdGggbWFzaz0idXJsKCNtKSIgZD0iTTUwIDEwNEMyMCAxMTAgNCA4NiA1IDYwIDYgMzAgMjYgMTIgNTAgNGMyNCA4IDQ0IDI2IDQ1IDU2IDEgMjYtMTUgNTAtNDUgNDRaIi8+PHBhdGggZD0iTTUwIDExOFYyMk01MCA5MEwyNCA3NE01MCA5MGwyNi0xNk01MCA2NkwyNCA0Nk01MCA2NmwyNi0yMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iLjYiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+PC9nPjwvZGVmcz48ZyBvcGFjaXR5PSIuNiI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQ1IDcwKSBzY2FsZSgxLjE1KSByb3RhdGUoMzUgNTAgNjApIiBmaWxsPSIjZjJiZjhmIj48dXNlIGhyZWY9IiNsZWFmIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMCAxNTApIHNjYWxlKDAuOTUpIHJvdGF0ZSgtMzAgNTAgNjApIiBmaWxsPSIjZTJjZDgwIj48dXNlIGhyZWY9IiNsZWFmIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNSAzNjApIHNjYWxlKDAuOTUpIHJvdGF0ZSg1NSA1MCA2MCkiIGZpbGw9IiNiOWQyOGEiPjx1c2UgaHJlZj0iI2xlYWYiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzE1IDQ4MCkgc2NhbGUoMS4yNSkgcm90YXRlKC00NSA1MCA2MCkiIGZpbGw9IiM5NmM1ODciPjx1c2UgaHJlZj0iI2xlYWYiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTMwIDY1MCkgc2NhbGUoMS4zKSByb3RhdGUoMzAgNTAgNjApIiBmaWxsPSIjNzhhZDg4Ij48dXNlIGhyZWY9IiNsZWFmIi8+PC9nPjwvZz48L3N2Zz4=) center/cover}
+body{background:#f6f2e6}
+@media(prefers-color-scheme:dark){body::before{opacity:.3}}
 </style>
 </head>
 <body>
-<header><h1>🌿 식집사 알림장 🚿 <small>version 2.4</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>🌿 식집사 알림장 🚿 <small>version 2.5</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -246,8 +253,6 @@ const keep = (k,v) => { try{ localStorage.setItem(k,v); }catch{} };
 let view = load("view","detail"), sort = load("sort","water");
 
 let selected = null;
-const WINTER = [11,12,1,2];
-const TASKS = {water:["💧","물주기"],fert:["🌾","비료 주기"],repot:["🪴","화분갈이"]};
 let plants = [], stop;
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -301,7 +306,7 @@ async function fillInfo(id,name){
   say(`"${name}" 키우는 법을 알아보는 중…`);
   try{
     const res = await ask(`반려식물 "${name}"을 한국 가정에서 키우는 정보를 한국어 JSON으로만 답해. 식물 이름이 아니거나 모르면 days를 0으로.
-{"days":지금 계절의 물 주는 간격(정수 일),"fertDays":생장기 비료 간격(정수 일),"repotDays":분갈이 간격(정수 일),"light":"양지/반음지/음지와 설명","place":"집 안 추천 위치","water":"계절별 물주기","fertilizer":"영양제 종류와 시기","soil":"","propagation":"","repot":"","care":""}`);
+{"days":지금 계절의 물 주는 간격(정수 일),"light":"양지/반음지/음지와 설명","place":"집 안 추천 위치","water":"계절별 물주기","fertilizer":"영양제 종류와 시기","soil":"","propagation":"","repot":"","care":""}`);
     const info = JSON.parse(res.response.text());
     if(!(+info.days>0)) return say("이름으로 식물을 찾지 못했어요. 이름을 확인해 주세요.");
     await updateDoc(ref(id),{...info,days:Math.round(+info.days)});
@@ -322,14 +327,6 @@ $("reg").onsubmit = async e => {
   finally{ $("save").disabled = false; }
 };
 
-function dueOf(p,type){
-  if(type==="water") return next(p);
-  const last = (type==="fert"?p.lastFert:p.lastRepot) || p.bought || p.lastWatered;
-  let d = addDays(last, +(type==="fert"?p.fertDays:p.repotDays) || (type==="fert"?30:365));
-  const [y,m] = d.split("-").map(Number);
-  if(type==="fert" && WINTER.includes(m)) d = `${m>=11?y+1:y}-03-01`; // 겨울엔 비료를 쉬고 3월부터
-  return d;
-}
 
 function render(){
   const now = new Date(), today = ymd(now);
@@ -339,15 +336,12 @@ function render(){
   const one = plants.find(p=>p.id===selected);
   if(one){ $("list").innerHTML = `<button class="sub back" data-act="back">← 목록으로</button>${card(one,today,badge)}`; return; }
 
-  const tasks = plants.flatMap(p=>Object.keys(TASKS).map(type=>({p,type,date:dueOf(p,type)})))
-    .filter(t=>diff(t.date)<=7).sort((a,b)=>a.date.localeCompare(b.date));
+  const tasks = plants.filter(p=>next(p)<=today).map(p=>({p,date:next(p)}));
   const list = [...plants].sort((a,b)=>sort==="added"?(a.created||0)-(b.created||0):sort==="name"?a.name.localeCompare(b.name,"ko"):next(a).localeCompare(next(b)));
   $("list").innerHTML = `
-  <div class="binder"><div class="rings">${"<i></i>".repeat(7)}</div>
-    <div class="month">${now.getFullYear()}년 ${now.getMonth()+1}월</div>
-    <div class="day">${now.getDate()}</div><div>${"일월화수목금토"[now.getDay()]}요일</div></div>
-  <h2 id="sched">🔔 오늘의 일정</h2>
-  ${tasks.map(({p,type,date})=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>${TASKS[type][0]} ${TASKS[type][1]} · ${esc(p.name)}<br><small class="${diff(date)<=0?"due":""}">${label(date)}</small></span><button class="${diff(date)<=0?"":"sub"}" data-act="${type}">✓ 완료</button></article>`).join("") || '<p class="calm">😊 당분간은 아이들이 목마르지 않아요,<br>쉬어가세요.</p>'}
+  <div class="top"><h2 id="sched">💧 오늘 물주기</h2>
+    ${[["월",now.getMonth()+1],["일",now.getDate()],["요일","일월화수목금토"[now.getDay()]]].map(([k,v])=>`<div class="mini"><i></i><i></i><b>${v}</b><small>${k}</small></div>`).join("")}</div>
+  ${tasks.map(({p,date})=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>💧 ${esc(p.name)}<br><small class="${diff(date)<=0?"due":""}">${label(date)}</small></span><button class="${diff(date)<=0?"":"sub"}" data-act="water">✓ 완료</button></article>`).join("") || '<p class="calm">😊 당분간은 아이들이 목마르지 않아요,<br>쉬어가세요.</p>'}
   <h2 class="friends">나의 식물 친구들</h2>
   <label class="sort">정렬<select data-sort>${[["water","💧 물주기순"],["added","🕒 등록순"],["name","🔤 가나다순"]].map(([v,t])=>`<option value="${v}" ${v===sort?"selected":""}>${t}</option>`).join("")}</select></label>
   ${list.length?"":"<p>📸 첫 반려식물의 사진을 찍어 보세요.</p>"}
@@ -367,8 +361,6 @@ function card(p,today,badge){
       <label>📖 식물 이야기<textarea rows="3" data-field="story">${esc(p.story)}</textarea></label>
       ${input("이름","name","text",p.name)}${input("💚 애칭","nick","text",p.nick)}${input("🛒 구매일","bought","date",p.bought)}${input("📝 메모","memo","text",p.memo)}
       ${input("💧 마지막 물 준 날","lastWatered","date",p.lastWatered)}${input("물 주는 간격(일)","days","number",p.days)}
-      ${input("🌾 마지막 비료 준 날","lastFert","date",p.lastFert)}${input("비료 간격(일)","fertDays","number",p.fertDays||30)}
-      ${input("🪴 마지막 분갈이","lastRepot","date",p.lastRepot)}${input("분갈이 간격(일)","repotDays","number",p.repotDays||365)}
       <button class="sub" data-act="del">🗑️ 삭제</button>
     </details></article>`;
 }
@@ -379,7 +371,7 @@ $("list").onclick = e => {
   if(act==="back"){ selected = null; return render(); }
   if(act==="show"){ selected = b.dataset.id; render(); return scrollTo(0,0); }
   const id = b.closest("article").dataset.id, today = ymd(new Date());
-  const done = {water:"lastWatered",fert:"lastFert",repot:"lastRepot"}[act];
+  const done = act==="water" && "lastWatered";
   if(done) updateDoc(ref(id),{[done]:today}).catch(fail);
   else if(act==="info") fillInfo(id,plants.find(p=>p.id===id).name);
   else if(confirm("이 식물을 삭제할까요?")){ selected = null; deleteDoc(ref(id)).catch(fail); }
