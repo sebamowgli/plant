@@ -101,10 +101,29 @@ nav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;display:g
 nav button{background:none;color:var(--green);padding:4px 0;font-size:1.4rem;line-height:1.3}
 nav span{display:block;font-size:.72rem}
 #open b{display:block;width:60px;height:60px;line-height:58px;margin:-30px auto 2px;border-radius:50%;background:var(--green);color:#fff;font-size:2rem}
+/* 2.2 */
+:root{--bg:#e8f0e3;--line:#c9d9c2}
+body{background:linear-gradient(#dbe8d4,#e8f0e3 300px)}
+header{position:relative;overflow:hidden;padding-bottom:6px}
+header h1{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;white-space:normal;font-size:clamp(1.45rem,6.6vw,1.9rem)}
+header h1 small{font-size:.72rem;background:#fff;border:1px solid var(--line);border-radius:20px;padding:0 10px;margin:0;opacity:1}
+#install{position:relative;min-height:40px;font-size:.9rem;padding:6px 16px;margin-top:8px}
+.deco{position:absolute;bottom:-12px;width:68px;opacity:.6;pointer-events:none}.deco.l{left:-10px;transform:scaleX(-1)}.deco.r{right:-10px}
+.tools{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#d3e2cc;border-radius:16px;padding:4px}
+.seg button{background:none;color:var(--ink);min-height:44px;margin:0}
+.seg button.on{background:var(--green);color:#fff;box-shadow:0 2px 6px #0003}
+.sort{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;font-size:.9rem}
+.tools .sort select{width:auto;min-height:40px;font-size:.95rem;border-radius:20px}
+.grid.tiles{grid-template-columns:repeat(2,1fr)}
+.tile span{display:block}.tile .pill{display:inline-block;margin:4px 0 2px;font-size:.8rem}
+.pill.soon{background:#8a6410}
+.calm{background:#fff6dc;color:#4a3b16;border:1px solid #eedcaa;border-radius:18px;padding:18px;text-align:center}
+#sched{margin-top:24px}
 </style>
 </head>
 <body>
-<header><h1>🌿 식집사 알림장 🚿 <small>version 2.1</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><svg class="deco l" viewBox="0 0 80 80" aria-hidden="true"><path d="M8 76C10 40 34 12 74 6 72 46 48 72 8 76Z" fill="#8fb996"/><path d="M8 76Q36 48 62 20" stroke="#4f7d58" stroke-width="3" fill="none"/></svg><svg class="deco r" viewBox="0 0 80 80" aria-hidden="true"><path d="M8 76C10 40 34 12 74 6 72 46 48 72 8 76Z" fill="#8fb996"/><path d="M8 76Q36 48 62 20" stroke="#4f7d58" stroke-width="3" fill="none"/></svg><h1>🌿 식집사 알림장 🚿 <small>version 2.2</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -267,16 +286,20 @@ function render(){
   if(sort==="added") list.sort((a,b)=>(a.created||0)-(b.created||0));
   if(sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
   const tools = `<div class="tools">
-    <button data-view="tiles" class="${view==="tiles"?"":"sub"}" aria-pressed="${view==="tiles"}">🔲 바둑판</button>
-    <button data-view="detail" class="${view==="detail"?"":"sub"}" aria-pressed="${view==="detail"}">📋 자세히</button>
-    <select data-sort aria-label="정렬">${[["added","🕒 등록순"],["water","💧 물주기순"],["name","🔤 가나다순"]].map(([v,t])=>`<option value="${v}" ${v===sort?"selected":""}>${t}</option>`).join("")}</select>
+    <div class="seg">${[["tiles","🔲 바둑판"],["detail","📋 자세히"]].map(([v,t])=>`<button data-view="${v}" class="${view===v?"on":""}" aria-pressed="${view===v}">${t}</button>`).join("")}</div>
+    <label class="sort">정렬<select data-sort>${[["added","🕒 등록순"],["water","💧 물주기순"],["name","🔤 가나다순"]].map(([v,t])=>`<option value="${v}" ${v===sort?"selected":""}>${t}</option>`).join("")}</select></label>
   </div>`;
+  // 남은 날짜 배지
+  const badge = p => {
+    const n = Math.round((new Date(next(p)+"T00:00")-new Date(today+"T00:00"))/864e5);
+    return n<0?`<span class="pill hot">D+${-n} 밀렸어요</span>`:n===0?`<span class="pill hot">D-Day 물 주기</span>`:`<span class="pill ${n<=3?"soon":""}">D-${n} 물주기 예정</span>`;
+  };
   $("list").innerHTML =
     `<div class="title"><h2>나의 식물 친구들</h2><span class="cal">${new Date().getDate()}일</span><span class="cal red">${"일월화수목금토"[new Date().getDay()]}</span></div>` + (sorted.length?"":"<p>📸 첫 반려식물의 사진을 찍어 보세요.</p>") +
-    `${tools}<div class="grid ${view}">${list.map(p=>view==="tiles"?`<button class="tile" data-act="show" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>${esc(p.name)}</span></button>`:`<article class="plant" data-id="${p.id}">
+    `${tools}<div class="grid ${view}">${list.map(p=>view==="tiles"?`<button class="tile" data-act="show" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>🌱 ${esc(p.name)} ✨</span>${badge(p)}</button>`:`<article class="plant" data-id="${p.id}">
       <img src="${esc(p.photo)}" alt="">
-      <h3>${esc(p.name)}</h3>${p.nick?`<div>"${esc(p.nick)}"</div>`:""}
-      <span class="pill ${next(p)<=today?"hot":""}">${next(p)<=today?"물 줄 시간!":"물주기 "+next(p).slice(5).replace("-","/")}</span> <span>💧🌿✨</span>${p.bought?`<br><small>구매일 ${esc(p.bought)}</small>`:""}
+      <h3>🌱 ${esc(p.name)}</h3>${p.nick?`<div>"${esc(p.nick)}"</div>`:""}
+      ${badge(p)} <span>🌱✨</span>${p.bought?`<br><small>구매일 ${esc(p.bought)}</small>`:""}
       <div class="water">
         <b>💧 ${p.days}일마다</b><br>앞으로: ${[0,1,2].map(i=>addDays(next(p)<today?today:next(p),i*p.days).slice(5).replace("-","/")).join(", ")}
         ${p.water?`<br>${esc(p.water)}`:"<br><small>AI 정보를 받기 전 임시 간격이에요.</small>"}
@@ -294,7 +317,7 @@ function render(){
         <button class="sub" data-act="del">🗑️ 삭제</button>
       </details></article>`).join("")}</div>` +
     `<h2 id="sched">🔔 오늘의 일정</h2>` +
-    (tasks.map(p=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>💧 [물주기] ${esc(p.name)}<br><small class="${next(p)<=today?"due":""}">${when(p)}</small></span><button class="${next(p)<=today?"":"sub"}" data-act="water">✓ 완료</button></article>`).join("")||"<p>😊 3일 안에 물 줄 식물이 없어요.</p>");
+    (tasks.map(p=>`<article class="task" data-id="${p.id}"><img src="${esc(p.photo)}" alt=""><span>💧 [물주기] ${esc(p.name)}<br><small class="${next(p)<=today?"due":""}">${when(p)}</small></span><button class="${next(p)<=today?"":"sub"}" data-act="water">✓ 완료</button></article>`).join("")||"<p class=\"calm\">😊 3일 안에 물 줄 식물이 없어요.</p>");
 }
 
 $("list").onclick = e => {
