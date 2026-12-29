@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>식집사 알림장</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-v4.png">
 <meta name="apple-mobile-web-app-title" content="식집사 알림장">
 <meta name="theme-color" content="#f5f1e8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -182,10 +182,13 @@ article.plant button{font-size:.9rem;min-height:46px}
 article.plant summary{font-size:.95rem}
 article.plant input,article.plant textarea{font-size:16px}
 article.plant>img{object-fit:cover}
+/* 2.7 작은 글자 */
+p.calm{font-size:.85rem;padding:12px 14px;line-height:1.6}
+button.back{font-size:.85rem;min-height:38px;padding:5px 14px}
 </style>
 </head>
 <body>
-<header><h1>🌿 식집사 알림장 🚿 <small>version 2.6</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
+<header><h1>🌿 식집사 알림장 🚿 <small>version 2.7</small></h1><button type="button" class="sub" id="install" hidden>📲 앱 설치하기</button></header>
 <main>
 <form id="login" hidden>
   <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
